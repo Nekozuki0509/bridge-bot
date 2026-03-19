@@ -1,0 +1,40 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group   = 'com.bridge'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+application {
+    mainClass = 'com.bridge.Main'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Discord JDA 5 (音声受信は natives が必要)
+    implementation('net.dv8tion:JDA:5.2.1') {
+        exclude module: 'opus-java'
+    }
+    // Opus ネイティブライブラリ (音声送受信に必須)
+    implementation 'club.minnced:opus-java:1.1.1'
+    // JSON 設定ファイル
+    implementation 'com.google.code.gson:gson:2.10.1'
+    // .env 読み込み
+    implementation 'io.github.cdimascio:dotenv-java:3.0.0'
+}
+
+// fat jar (依存関係込み)
+jar {
+    manifest { attributes 'Main-Class': 'com.bridge.Main' }
+    from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
